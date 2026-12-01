@@ -34,14 +34,16 @@ const milestones: Record<string, { label: string; color: string }> = {
 function typical(spread: Spread | null) {
   return spread == null ? 'timing not recorded' : `typical ${minutes(spread[1])}–${minutes(spread[3])}`;
 }
-function SkeletonText({
+export function SkeletonText({
   length,
   label,
   prompt = false,
+  loading = false,
 }: {
   length: number | null;
   label: string;
   prompt?: boolean;
+  loading?: boolean;
 }) {
   return (
     <div
@@ -58,7 +60,7 @@ function SkeletonText({
       >
         {label}
         <span className="text-coslash-muted font-mono text-[10px] font-normal">
-          {length == null ? 'length not recorded' : `~${count(Math.round(length))} characters`}
+          {!loading && (length == null ? 'length not recorded' : `~${count(Math.round(length))} characters`)}
         </span>
       </p>
       <div aria-hidden="true" className="space-y-1.5">

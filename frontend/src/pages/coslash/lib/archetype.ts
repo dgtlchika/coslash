@@ -125,11 +125,12 @@ export function replay(group: ArchetypeGroup, seed: number) {
       tests: m.testRunsPerRound == null ? null : m.testRunsPerRound * scale,
     };
   });
-  const weightedRound = (key: 'ask' | 'sub' | 'comp') => {
-    const total = group.rounds.reduce((sum, r) => sum + r[key], 0);
+  const weightedRound = (weight: (round: ArchetypeRound) => number) => {
+    const weights = group.rounds.map(weight);
+    const total = weights.reduce((sum, value) => sum + value, 0);
     let point = random() * total;
     for (let i = 0; i < group.rounds.length; i++) {
-      point -= group.rounds[i][key];
+      point -= weights[i];
       if (point < 0) return i;
     }
     return Math.floor(random() * rounds.length);
@@ -162,7 +163,7 @@ export function replay(group: ArchetypeGroup, seed: number) {
     const at = milestone?.at ?? null;
     const round =
       recorded != null
-        ? weightedRound(recorded)
+        ? weightedRound((round) => round[recorded])
         : at == null
           ? Math.floor(random() * rounds.length)
           : Math.min(rounds.length - 1, Math.floor(at * rounds.length));
@@ -177,15 +178,9 @@ export function replay(group: ArchetypeGroup, seed: number) {
     });
   }
   const decisions = Math.round(m.keyDecisionsPerSession ?? 0);
-  const decisionRounds = Array.from({ length: decisions }, () => {
-    const weights = group.rounds.map((r) => r.you + r.agent);
-    let point = random() * weights.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < weights.length; i++) {
-      point -= weights[i];
-      if (point < 0) return i;
-    }
-    return Math.floor(random() * rounds.length);
-  });
+  const decisionRounds = Array.from({ length: decisions }, () =>
+    weightedRound((round) => round.you + round.agent),
+  );
   const you = (m.decisions ?? 0) >= 5 && m.youShare != null ? Math.round(decisions * m.youShare) : null;
   return {
     rounds,

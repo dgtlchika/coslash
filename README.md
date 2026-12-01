@@ -79,6 +79,7 @@ local storage, and removal controls.
 
 - [Installation, updates, and uninstall](docs/install.md)
 - [Agent skills and CLI commands](docs/agents.md)
+- [Session Archetype: AMBTI types, replay, and metrics](docs/session-archetype.md)
 - [AI synthesis and model options](docs/synthesis.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Contributing and source builds](CONTRIBUTING.md)

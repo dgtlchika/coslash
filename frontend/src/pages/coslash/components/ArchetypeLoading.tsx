@@ -1,5 +1,6 @@
 import { Fingerprint, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SkeletonText } from '@/pages/coslash/components/ArchetypeReplay';
 import { archetypeAxisColors as axisColors } from '@/pages/coslash/lib/archetype';
 import './archetype-loading.css';
 
@@ -91,11 +92,7 @@ export function ArchetypeLoading({ error, onRetry }: { error?: string; onRetry?:
                   <Skeleton className="h-2 w-3" />
                 </div>
                 <div className="flex min-w-0 flex-col gap-4">
-                  <div className="border-info bg-info-bg w-4/5 space-y-2 self-end rounded-lg border p-3">
-                    <Skeleton className="h-2 w-1/3" />
-                    <Skeleton className="h-1.5 w-full" />
-                    <Skeleton className="h-1.5 w-2/3" />
-                  </div>
+                  <SkeletonText length={180} label="Your prompt" prompt loading />
                   <div className="border-success space-y-3 border-l-2 py-1 pl-3">
                     <Skeleton className="h-2 w-3/4" />
                     <div className="flex gap-1">
@@ -104,15 +101,7 @@ export function ArchetypeLoading({ error, onRetry }: { error?: string; onRetry?:
                       ))}
                     </div>
                   </div>
-                  <div className="border-coslash-line w-[94%] space-y-2 rounded-lg border p-3">
-                    <Skeleton className="h-2 w-1/3" />
-                    {[0, 1, 2, 3].map((i) => (
-                      <Skeleton
-                        key={i}
-                        className={cn('h-1.5', { 'w-full': i % 2 === 0, 'w-3/4': i % 2 !== 0 })}
-                      />
-                    ))}
-                  </div>
+                  <SkeletonText length={1360} label="Agent reply" loading />
                   <Skeleton className="h-2 w-2/3" />
                 </div>
               </div>
