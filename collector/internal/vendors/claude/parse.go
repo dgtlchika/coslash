@@ -16,6 +16,7 @@ import (
 const interruptMarker = "[Request interrupted by user"
 
 type claudeSessionAnalysis struct {
+	agentWorker              bool
 	sessionID                string
 	sessionKind              string
 	rowUUIDs                 map[string]struct{}
@@ -233,6 +234,7 @@ func analyzeClaudeSessionSource(
 			return nil, err
 		}
 		skills.note(row)
+		analysis.agentWorker = analysis.agentWorker || (row.IsSidechain && row.AgentID != "")
 		if row.SessionID != "" {
 			analysis.sessionID = row.SessionID
 		}
@@ -554,6 +556,7 @@ func (analysis *claudeSessionAnalysis) unifiedSession(filePath string) *session.
 	}
 	summary = session.Truncate(summary, session.TruncateTextLimit)
 	unifiedSession := session.Session{
+		AgentWorker:         analysis.agentWorker,
 		Agent:               vendors.AgentClaude,
 		ID:                  sessionID,
 		RecordedDirectories: analysis.recordedDirectories, WorkingDirectory: analysis.workingDirectory,

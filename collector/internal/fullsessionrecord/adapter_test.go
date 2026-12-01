@@ -501,6 +501,7 @@ func TestFullRecordInventoryAccountsForEveryPrivateSessionField(t *testing.T) {
 		"LastActivityTime": "included", "SynthesisRevision": "excluded local synthesis revision",
 		"ActivityFallback": "excluded local collection-time marker",
 		"LocalSSHMirror":   "excluded local Desktop SSH mirror marker",
+		"AgentWorker":      "excluded local agent-worker analytics marker",
 		"DetailRevision":   "excluded local detail cache revision", "Entrypoint": "included", "CommitLog": "parser-only source observation",
 		"ReviewPending": "excluded transient local review state", "ReviewError": "excluded transient local review state",
 		"RecordedDirectories": "parser evidence for local Git observations", "Locations": "local Git observation only",
@@ -1020,5 +1021,28 @@ func TestLocalSearchEnrichmentExcludedFromPortableRecord(t *testing.T) {
 	}
 	if restored.Digest[0].SearchText != "" {
 		t.Fatal("local enrichment crossed portable boundary")
+	}
+}
+
+func TestAgentWorkerIsLocalOnly(t *testing.T) {
+	value := session.Session{Agent: "claude", ID: "worker", StartedAt: 1, LastActivityTime: 2, AgentWorker: true}
+	record, err := FromSession("local", value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := ToSession(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if restored.AgentWorker {
+		t.Fatal("worker analytics marker crossed portable boundary")
+	}
+	value.AgentWorker = false
+	ordinary, err := FromSession("local", value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(record, ordinary) {
+		t.Fatal("worker marker changed portable record")
 	}
 }
